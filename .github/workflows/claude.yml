@@ -29,6 +29,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          persist-credentials: false
+
+      # Checkout's saved key is read-only and wins over Claude's own key, so pushes
+      # fail with 403 (anthropics/claude-code-action#1721). Put the job key in the
+      # remote URL instead. The action needs it for its first fetch, then replaces it.
+      - name: Let git read until Claude's own key takes over
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
       - name: Run Claude Code
         id: claude
